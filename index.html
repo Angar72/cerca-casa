@@ -2,29 +2,29 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Cerca casa</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ff5a26">
+<meta name="theme-color" content="#17395a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icona-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#151311);--ink:light-dark(#16120f,#f6f0ea);--mut:light-dark(#5f5751,#b5aaa1);--line:light-dark(#ddd6cf,#3a3430);--sign:#ff5a26;--on:#16120f;--soft:light-dark(#fff0ea,#2b1d16);--blue:light-dark(#0b4fa8,#8dbdff)}
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#10171e);--card:light-dark(#fff,#19232d);--ink:light-dark(#17222d,#eaf0f5);--mut:light-dark(#566472,#a3b1be);--line:light-dark(#d5dce3,#2f3c49);--sign:light-dark(#17395a,#1d4a72);--on:#fff;--soft:light-dark(#e6ecf2,#25323f);--blue:light-dark(#1b5fa3,#8dbdff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 .w{max-width:1160px;margin:auto;padding-inline:16px}
 button,input,select{font:inherit;color:inherit}
-button,select,input[type=text],input[type=url],input[type=number]{min-height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 12px}
+button,select,input[type=text],input[type=url],input[type=number]{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px}
 button{cursor:pointer;font-weight:600}
-button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--sign);color:var(--on);border-color:var(--sign)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--sign);color:var(--on);padding:20px 0 0}
-h1{font-size:clamp(34px,8vw,52px);line-height:1;font-weight:850;font-stretch:85%;margin:0 0 6px}
+header{background:var(--sign) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20760%20150%22%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.09%22%3E%3Cpath%20d%3D%22M0%20150V96l38-28%2038%2028v54zM92%20150V52h66v98zM172%20150v-66l44-32%2044%2032v66zM276%20150V30h74v120zM364%20150V88l36-26%2036%2026v62zM452%20150V58h84v92zM550%20150V80l46-34%2046%2034v70zM656%20150V44h70v106z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.1%22%3E%3Cpath%20d%3D%22M106%2068h12v14h-12zM132%2068h12v14h-12zM106%2096h12v14h-12zM132%2096h12v14h-12zM292%2048h14v16h-14zM320%2048h14v16h-14zM292%2080h14v16h-14zM320%2080h14v16h-14zM292%20112h14v16h-14zM320%20112h14v16h-14zM468%2076h14v14h-14zM506%2076h14v14h-14zM468%20106h14v14h-14zM506%20106h14v14h-14zM672%2062h12v14h-12zM698%2062h12v14h-12zM672%2092h12v14h-12zM698%2092h12v14h-12z%22/%3E%3C/g%3E%3C/svg%3E") right bottom/auto 118px no-repeat;color:var(--on);padding:22px 0 0}
+h1{font-size:clamp(34px,8vw,52px);line-height:1;font-weight:850;margin:0 0 6px}
 header p{margin:0 0 16px;font-weight:500}
 nav{display:flex;gap:4px}
 nav button{flex:1;max-width:200px;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--on)}
@@ -37,8 +37,8 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
 label{display:block;font-size:14px;font-weight:600}
 label input,label select{width:100%;margin-top:4px;font-size:16px;font-weight:400}
-input[type=range]{accent-color:var(--sign);height:44px;margin:0}
-#conta{margin:6px 0 0;padding-bottom:10px;border-bottom:2px solid var(--ink);font-weight:600}
+input[type=range]{accent-color:var(--blue);height:44px;margin:0}
+#conta{margin:6px 0 0;padding-bottom:10px;font-weight:600}
 </style>
 <style>#porta{padding-block:28px;max-width:460px}#porta h2{font-size:26px;margin:0 0 4px}#porta form{border:0;margin:0;padding:12px 0}#porta input{width:100%;font-size:20px;margin:4px 0 12px}#porta p{margin:0 0 8px}#pe{font-weight:650}</style>
 <main class="w" id="porta" hidden><h2>Inserisci il codice</h2><p>Gli annunci sono cifrati. Il codice resta solo su questo dispositivo.</p><form id="pf"><label>Codice<input type="password" id="pc" autocomplete="current-password" required></label><button>Apri</button></form><p id="pe" role="status"></p></main>
@@ -54,18 +54,18 @@ input[type=range]{accent-color:var(--sign);height:44px;margin:0}
 <section id="t-salvate" hidden></section>
 <p id="conta" role="status">Carico gli annunci…</p>
 <style>
-#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:32px}
-article{padding:18px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
-.p{font-size:30px;line-height:1.1;font-weight:800;font-stretch:88%;font-variant-numeric:tabular-nums}
-.p small{font-size:14px;font-weight:500;font-stretch:100%;color:var(--mut);margin-left:8px}
+#lista{padding-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+article{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgb(16 32 48/.07);display:flex;flex-direction:column}
+.p{font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.p small{font-size:14px;font-weight:500;color:var(--mut);margin-left:8px}
 h2{font-size:18px;line-height:1.3;margin:6px 0 0}
 article p{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
 .tag{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag span{font-size:14px;font-weight:650;padding:2px 9px;border-radius:4px;background:var(--soft)}
 .tag .y{background:var(--sign);color:var(--on)}
 .az{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
-.az a,.sito{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:650;text-decoration:none}
-.az a+a{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.az a,.sito{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--sign);color:var(--on);font-weight:650;text-decoration:none}
+.az a+a{background:none;color:var(--ink);border:1.5px solid var(--line)}
 .vuoto{grid-column:1/-1;padding:28px 0;max-width:60ch}
 #toast{position:fixed;inset:auto 16px 16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
@@ -73,7 +73,7 @@ article p{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
 #siti ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:32px}
 #siti li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 #siti b{display:block}#siti small{font-size:14px;color:var(--mut)}
-form{padding:20px 0 28px;border-top:2px solid var(--ink);margin-top:24px}
+form{padding:20px 0 28px;border-top:1px solid var(--line);margin-top:24px}
 form h2{font-size:24px;margin:0}form button{background:var(--sign);color:var(--on);border-color:var(--sign)}
 footer{color:var(--mut);font-size:14px;padding:20px 0 90px;max-width:70ch}
 </style>

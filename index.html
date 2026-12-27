@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Cerca casa</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff5a26">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151311);--ink:light-dark(#16120f,#f6f0ea);--mut:light-dark(#5f5751,#b5aaa1);--line:light-dark(#ddd6cf,#3a3430);--sign:#ff5a26;--on:#16120f;--soft:light-dark(#fff0ea,#2b1d16);--blue:light-dark(#0b4fa8,#8dbdff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:auto;padding-inline:16px}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=text],input[type=url],input[type=number]{min-height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sign);color:var(--on);padding:20px 0 0}
+h1{font-size:clamp(34px,8vw,52px);line-height:1;font-weight:850;font-stretch:85%;margin:0 0 6px}
+header p{margin:0 0 16px;font-weight:500}
+nav{display:flex;gap:4px}
+nav button{flex:1;max-width:200px;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--on)}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="w"><h1>Cerca casa</h1><p>Scauri e Ciampino. Sotto i 200.000 €, senza aste.</p>
+<nav role="tablist"><button role="tab" data-tab="annunci" aria-selected="true">Annunci</button><button role="tab" data-tab="siti" aria-selected="false">Tutti i siti</button><button role="tab" data-tab="salvate" aria-selected="false">Salvate <span id="ns"></span></button></nav></div></header>
+<style>
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+label{display:block;font-size:14px;font-weight:600}
+label input,label select{width:100%;margin-top:4px;font-size:16px;font-weight:400}
+input[type=range]{accent-color:var(--sign);height:44px;margin:0}
+#conta{margin:6px 0 0;padding-bottom:10px;border-bottom:2px solid var(--ink);font-weight:600}
+</style>
+<style>#porta{padding-block:28px;max-width:460px}#porta h2{font-size:26px;margin:0 0 4px}#porta form{border:0;margin:0;padding:12px 0}#porta input{width:100%;font-size:20px;margin:4px 0 12px}#porta p{margin:0 0 8px}#pe{font-weight:650}</style>
+<main class="w" id="porta" hidden><h2>Inserisci il codice</h2><p>Gli annunci sono cifrati. Il codice resta solo su questo dispositivo.</p><form id="pf"><label>Codice<input type="password" id="pc" autocomplete="current-password" required></label><button>Apri</button></form><p id="pe" role="status"></p></main>
+<main class="w" id="app" hidden>
+<div class="f" id="zone"></div>
+<section id="t-annunci">
+<div class="f"><button id="f-e" aria-pressed="false">Con ascensore</button><button id="f-n" aria-pressed="false">Nuda proprietà a Ciampino</button><button id="f-p" aria-pressed="false">Nascondi nuda proprietà</button></div>
+<div class="g"><label>Prezzo massimo: <span id="pv"></span><input type="range" id="pm" min="20000" max="200000" step="5000" value="200000"></label>
+<label>Superficie minima<select id="mm"><option value="0">Qualsiasi</option><option value="30">30 m²</option><option value="45">45 m²</option><option value="60">60 m²</option><option value="80">80 m²</option><option value="100">100 m²</option></select></label>
+<label>Ordina per<select id="or"><option value="best">Ascensore o nuda proprietà prima</option><option value="nu">Ultime arrivate</option><option value="p">Prezzo più basso</option><option value="mq">Prezzo al m² più basso</option><option value="m">Più grandi</option></select></label></div>
+</section>
+<section id="t-siti" hidden></section>
+<section id="t-salvate" hidden></section>
+<p id="conta" role="status">Carico gli annunci…</p>
+<style>
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:32px}
+article{padding:18px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.p{font-size:30px;line-height:1.1;font-weight:800;font-stretch:88%;font-variant-numeric:tabular-nums}
+.p small{font-size:14px;font-weight:500;font-stretch:100%;color:var(--mut);margin-left:8px}
+h2{font-size:18px;line-height:1.3;margin:6px 0 0}
+article p{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
+.tag{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag span{font-size:14px;font-weight:650;padding:2px 9px;border-radius:4px;background:var(--soft)}
+.tag .y{background:var(--sign);color:var(--on)}
+.az{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.az a,.sito{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:650;text-decoration:none}
+.az a+a{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.vuoto{grid-column:1/-1;padding:28px 0;max-width:60ch}
+#toast{position:fixed;inset:auto 16px 16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#toast button{background:transparent;color:inherit;border-color:currentColor}
+#siti h2{font-size:24px;margin:24px 0 4px}
+#siti ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:32px}
+#siti li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+#siti b{display:block}#siti small{font-size:14px;color:var(--mut)}
+form{padding:20px 0 28px;border-top:2px solid var(--ink);margin-top:24px}
+form h2{font-size:24px;margin:0}form button{background:var(--sign);color:var(--on);border-color:var(--sign)}
+footer{color:var(--mut);font-size:14px;padding:20px 0 90px;max-width:70ch}
+</style>
+<div id="lista"></div>
+<div id="siti" hidden></div>
+<form id="agg" hidden><h2>Aggiungi una casa</h2><p>Per esempio una vista su Facebook. Copia qui il link dell'annuncio.</p>
+<div class="g"><label>Link<input type="url" id="a-u" placeholder="https://" required></label><label>Prezzo in euro<input type="number" id="a-p" min="1" inputmode="numeric" required></label><label>Descrizione<input type="text" id="a-v" placeholder="Bilocale, Via Appia" maxlength="120" required></label><label>Zona<select id="a-z"><option value="scauri">Scauri</option><option value="ciampino">Ciampino</option><option value="minturno">Minturno e dintorni</option></select></label></div>
+<button>Aggiungi alle salvate</button></form>
+<footer id="nota"></footer>
+</main>
+<div id="toast" role="status" hidden><span></span><button id="undo">Annulla</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),eur=n=>Number(n).toLocaleString('it-IT',{useGrouping:'always'})+' €';
+const Z={scauri:'Scauri',ciampino:'Ciampino',minturno:'Minturno e dintorni'};
+let S={z:['scauri','ciampino'],e:0,n:0,x:0,p:200000,m:0,o:'best',t:'annunci'},L=[],agg='',mie=[],sc={},db=null,last=null,err='';
+try{Object.assign(S,JSON.parse(localStorage.getItem('casa-filtri')||'{}'))}catch{}
+const DB={leggi:n=>{try{return JSON.parse(localStorage.getItem('casa-'+n)||'{}')}catch{return{}}},doc(p){const[n,id]=p.split('/'),w=v=>{const o=DB.leggi(n);if(v)o[id]=v;else delete o[id];localStorage.setItem('casa-'+n,JSON.stringify(o))};return{set:async v=>w(v),delete:async()=>w(null)}}};
+S.z=S.z.filter(z=>Z[z]);if(!S.z.length)S.z=['scauri','ciampino'];
+const keep=()=>{try{localStorage.setItem('casa-filtri',JSON.stringify(S))}catch{}};
+const site=u=>{try{const h=new URL(u).hostname.replace(/^www\.|^m\./,'');if(h==='caasa.it')return'Vedi annuncio';if(h.endsWith('tecnocasa.it'))return'Tecnocasa';return{'idealista.it':'Idealista','casa.it':'Casa.it','immobiliare.it':'Immobiliare.it','subito.it':'Subito','wikicasa.it':'Wikicasa','facebook.com':'Facebook','professionecasa.it':'Professionecasa'}[h]||h}catch{return'sito'}};
+const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(site(u))}</a>`:'';
+let visto=0;const nuova=x=>x.s>visto;
+const card=x=>{const s=sc[x.id];return`<article><div class="p">${eur(x.p)}${x.m?`<small>${eur(Math.round(x.p/x.m))}/m²</small>`:''}</div><h2>${esc([x.t,x.v].filter(Boolean).join(', '))}</h2><p>${esc([x.q||Z[x.z],x.m&&x.m+' m²',x.f,x.g].filter(Boolean).join(' · '))}</p><div class="tag">${nuova(x)?'<span class="y">Nuova</span>':''}${x.po>x.p&&Date.now()-x.pd<30*864e5?`<span class="y">Ribassata, prima ${eur(x.po)}</span>`:''}${x.e===1?'<span class="y">Ascensore</span>':x.e===0?'<span>Senza ascensore</span>':x.mio?'<span>Aggiunta da te</span>':'<span>Ascensore non indicato</span>'}${x.np?'<span class="y">Nuda proprietà</span>':''}${x.n?`<span>${esc(x.n)}</span>`:''}</div><div class="az">${link(x.u)}${link(x.u2)}${x.mio?'':`<button data-s="${esc(x.id)}" aria-pressed="${s==='si'}">${s==='si'?'Salvata':'Salva'}</button>`}<button data-no="${esc(x.id)}">${x.mio?'Elimina':'Scarta'}</button></div></article>`};
+const q=encodeURIComponent;
+function siti(z){const p=S.p,C={scauri:['minturno-latina','minturno','latina/minturno','Scauri'],minturno:['minturno-latina','minturno','latina/minturno','Minturno'],ciampino:['ciampino-roma','ciampino','roma/ciampino','Ciampino'],roma:['roma-roma','roma','roma/roma','Roma']}[z],[i,c,s,n]=C,A=S.e;
+return[['Idealista',`https://www.idealista.it/vendita-case/${i}/con-prezzo_${p}${A?',ascensori':''}/?ordine=prezzi-asc`,'Fino a '+eur(p)+(A?', con ascensore':'')],
+['Immobiliare.it',`https://www.immobiliare.it/vendita-case/${c}/?criterio=prezzo&ordine=asc&prezzoMassimo=${p}`,'Fino a '+eur(p)],
+['Casa.it',`https://www.casa.it/vendita/residenziale/${c}${z==='scauri'&&!A?'/scauri-tremensuoli':''}${A?'/con-ascensore':''}?sortType=price-asc`,'Dal più economico'+(A?', con ascensore':'')],
+['Subito',`https://www.subito.it/annunci-lazio/vendita/immobili/${s}/${z==='scauri'?'?q=scauri':''}`,'Agenzie e privati'],
+['Tecnocasa',`https://www.tecnocasa.it/annunci/immobili/lazio/${s}.html`,'Prezzo da impostare sul sito'],
+...(z==='scauri'?[['Tecnocasa, agenzia di Scauri','https://scauri1.tecnocasa.it/immobili-in-vendita','Tutte le case dell\'agenzia']]:[]),
+['Facebook Marketplace',`https://www.facebook.com/marketplace/search/?query=${q('casa in vendita '+n)}&maxPrice=${p}`,'Serve il tuo accesso'],
+['Gruppi Facebook',`https://www.facebook.com/search/groups/?q=${q('vendita case '+n)}`,'Serve il tuo accesso'],
+['Wikicasa',`https://www.wikicasa.it/vendita-case/${c}/`,'Prezzo da impostare sul sito'],
+['TrovaCasa',`https://www.trovacasa.it/case-in-vendita/${c}`,'Prezzo da impostare sul sito'],
+['RE/MAX',`https://www.remax.it/vendita-case/${c}`,'Agenzie RE/MAX'],
+['Mitula',`https://immobiliare.mitula.it/casa-${c}`,'Raccoglie più portali'],
+['Trovit',`https://case.trovit.it/casa-${c}`,'Raccoglie più portali'],
+...(z==='ciampino'?[['Nuda proprietà, tutti i siti',`https://www.google.com/search?q=${q('nuda proprietà vendita '+n+' appartamento ascensore')}`,'Ricerca Google']]:[])]}
+function vista(){let a=L.filter(x=>S.z.includes(x.z)&&(!x.np||x.z==='ciampino')&&sc[x.id]!=='no'&&x.p<=S.p&&(!S.m||x.m>=S.m)&&(!S.x||!x.np));
+if(S.e||S.n)a=a.filter(x=>S.e&&x.e===1||S.n&&x.np);
+const r=x=>x.e===1||x.np?0:1,k=x=>x.m?x.p/x.m:1e9;
+return a.sort({best:(a,b)=>r(a)-r(b)||a.p-b.p,nu:(a,b)=>(b.s||0)-(a.s||0)||(b.o||'').localeCompare(a.o||''),p:(a,b)=>a.p-b.p,mq:(a,b)=>k(a)-k(b),m:(a,b)=>(b.m||0)-(a.m||0)}[S.o]||((a,b)=>a.p-b.p))}
+function draw(){
+document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.t));
+$('t-annunci').hidden=S.t!=='annunci';$('lista').hidden=S.t==='siti';$('siti').hidden=S.t!=='siti';$('agg').hidden=S.t!=='salvate';$('zone').hidden=S.t==='salvate';
+$('zone').innerHTML=Object.entries(Z).map(([k,v])=>`<button data-z="${k}" aria-pressed="${S.z.includes(k)}">${v}</button>`).join('');
+$('f-e').setAttribute('aria-pressed',!!S.e);$('f-n').setAttribute('aria-pressed',!!S.n);$('f-p').setAttribute('aria-pressed',!!S.x);
+$('pv').textContent=eur(S.p);$('pm').value=S.p;$('mm').value=S.m;$('or').value=S.o;
+const sal=[...mie,...L].filter(x=>x.mio||sc[x.id]==='si').sort((a,b)=>a.p-b.p);$('ns').textContent=sal.length||'';
+if(S.t==='siti'){$('conta').textContent='Ricerche pronte, con prezzo massimo '+eur(S.p);$('siti').innerHTML=S.z.map(z=>`<h2>${Z[z]}</h2><ul>${siti(z).map(([n,u,d])=>`<li><span><b>${n}</b><small>${d}</small></span><a class="sito" href="${esc(u)}" target="_blank" rel="noopener">Apri</a></li>`).join('')}</ul>`).join('')||'<p>Scegli almeno una zona.</p>';return}
+if(S.t==='salvate'){$('conta').textContent=sal.length===1?'1 casa salvata':sal.length+' case salvate';$('lista').innerHTML=sal.map(card).join('')||'<p class="vuoto">Ancora nessuna casa. Premi Salva su un annuncio, oppure aggiungi qui sotto un link trovato su Facebook.</p>';return}
+const a=vista(),nuo=a.filter(nuova).length,no=L.filter(x=>Z[x.z]&&sc[x.id]==='no').length;
+$('conta').innerHTML=err||(a.length===1?'1 casa':a.length+' case')+(L.length?`${nuo?`, ${nuo} ${nuo===1?'nuova':'nuove'}`:''}. Aggiornate ${agg}`:'')+(no?` <button id="ripr">Ripristina ${no} scartate</button>`:'');
+$('lista').innerHTML=a.map(card).join('')||(L.length?'<p class="vuoto">Nessuna casa con questi filtri. Alza il prezzo o aggiungi una zona.</p>':'')}
+let tm;function toast(t,u){last=u||null;$('toast').firstElementChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)}
+async function put(id,v){const old=sc[id];if(v)sc[id]=v;else delete sc[id];draw();if(!db){toast('Per ora resta solo finché la pagina è aperta');return}
+try{const d=db.doc('scelte/'+id);v?await d.set({s:v}):await d.delete()}catch{if(old)sc[id]=old;else delete sc[id];draw();toast('Salvataggio non riuscito, riprova')}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){S.t=d.tab;keep();draw()}
+else if(d.z){S.z=S.z.includes(d.z)?S.z.filter(z=>z!==d.z):Object.keys(Z).filter(z=>z===d.z||S.z.includes(z));keep();draw()}
+else if(b.id==='f-e'){S.e=S.e?0:1;keep();draw()}
+else if(b.id==='f-n'){S.n=S.n?0:1;if(S.n)S.x=0;keep();draw()}
+else if(b.id==='f-p'){S.x=S.x?0:1;if(S.x)S.n=0;keep();draw()}
+else if(b.id==='ripr'){Object.keys(sc).filter(k=>sc[k]==='no').forEach(k=>put(k,null))}
+else if(b.id==='undo'){$('toast').hidden=true;last&&last()}
+else if(d.s){const m=mie.find(x=>x.id===d.s);if(!m)put(d.s,sc[d.s]==='si'?null:'si')}
+else if(d.no){const m=mie.find(x=>x.id===d.no);if(m){const r=async()=>{mie.push(m);draw();try{const{id,mio,...c}=m;await db?.doc('mie/'+id).set(c)}catch{toast('Ripristino non riuscito')}};mie=mie.filter(x=>x!==m);draw();toast('Casa eliminata',r);db?.doc('mie/'+m.id).delete().catch(()=>toast('Eliminazione non riuscita'))}
+else{const old=sc[d.no]||null;put(d.no,'no');toast('Casa scartata',()=>put(d.no,old))}}});
+$('pm').addEventListener('input',e=>{S.p=+e.target.value;keep();draw()});
+$('mm').addEventListener('change',e=>{S.m=+e.target.value;keep();draw()});
+$('or').addEventListener('change',e=>{S.o=e.target.value;keep();draw()});
+const F=['a-u','a-p','a-v','a-z'];
+try{const b=JSON.parse(localStorage.getItem('casa-bozza')||'{}');F.forEach(i=>{if(b[i])$(i).value=b[i]})}catch{}
+$('agg').addEventListener('input',()=>{try{localStorage.setItem('casa-bozza',JSON.stringify(Object.fromEntries(F.map(i=>[i,$(i).value]))))}catch{}});
+$('agg').addEventListener('submit',async e=>{e.preventDefault();const u=$('a-u').value.trim();if(!/^https:\/\//.test(u)){toast('Il link deve iniziare con https://');return}
+const c={u,p:+$('a-p').value,t:$('a-v').value.trim(),z:$('a-z').value},id='x'+Date.now();
+try{if(db)await db.doc('mie/'+id).set(c);if(!mie.some(x=>x.id===id))mie.push({...c,id,mio:1});['a-u','a-p','a-v'].forEach(i=>$(i).value='');try{localStorage.removeItem('casa-bozza')}catch{}draw();toast(db?'Casa aggiunta':'Aggiunta solo finché la pagina è aperta')}catch{toast('Salvataggio non riuscito, riprova')}});
+db=DB;for(const[id,v]of Object.entries(DB.leggi('scelte')))sc[id]=v.s;mie=Object.entries(DB.leggi('mie')).map(([id,v])=>({...v,id,mio:1}));
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),mem=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+async function apri(j,cod){const C=crypto.subtle,b=await C.importKey('raw',new TextEncoder().encode(cod.trim().toUpperCase()),'PBKDF2',false,['deriveKey']),k=await C.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(j.sale),iterations:j.giri},b,{name:'AES-GCM',length:256},false,['decrypt']);return JSON.parse(new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:b64(j.iv)},k,b64(j.ct))))}
+const porta=m=>{$('porta').hidden=false;$('app').hidden=true;$('pe').textContent=m||''};
+let iv='',ult=0,corre=false;
+async function carica(cod){if(corre)return;corre=true;try{
+const r=await fetch('data/case.json?'+Date.now(),{cache:'no-store'});if(r.status===404){porta('Le case non ci sono ancora: il primo aggiornamento non è finito.');return}if(!r.ok)throw 0;
+const j=await r.json();ult=Date.now();if(j.iv===iv)return;let d;try{d=await apri(j,cod)}catch{porta(iv?'':'Codice non corretto.');return}
+if(!iv)visto=+mem('casa-visto')||d.ora;iv=j.iv;mem('casa-codice',cod);mem('casa-visto',d.ora);L=d.case;err='';
+const o=new Date(d.ora),oggi=o.toDateString()===new Date().toDateString();agg=(oggi?'oggi alle ':'il '+o.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' alle ')+o.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+$('nota').textContent="Annunci raccolti da Caasa.it, che riunisce molti portali e agenzie. Prezzi e disponibilità possono cambiare: controlla sempre l'annuncio. Le aste sono escluse, ma se un annuncio non lo dichiara può sfuggirne qualcuna. Con la nuda proprietà compri la casa, ma la può usare chi ha l'usufrutto, di solito finché vive.";
+$('porta').hidden=true;$('app').hidden=false;draw()}catch{if(iv)toast('Sei senza rete: vedi gli ultimi dati caricati');else porta('Non riesco a scaricare le case. Controlla la rete e riprova.')}finally{corre=false}}
+$('pf').addEventListener('submit',e=>{e.preventDefault();$('pe').textContent='Apro…';carica($('pc').value)});
+const c0=mem('casa-codice');if(c0)carica(c0);else porta();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv&&Date.now()-ult>60000)carica(mem('casa-codice')||$('pc').value)});
+setInterval(()=>{if(!document.hidden&&iv)carica(mem('casa-codice')||$('pc').value)},300000);
+}
+</script></body></html>

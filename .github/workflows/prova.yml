@@ -1,0 +1,17 @@
+name: Prova lettura
+on: [push, workflow_dispatch]
+permissions: {}
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="CercaCasa-progetto-personale (+https://github.com/Angar72/cerca-casa)"
+          for p in robots.txt latina/minturno-zona-scauri/appartamento/in-vendita.html roma/ciampino/appartamento/in-vendita.html; do
+            curl -sS -A "$UA" -o p.html -w "$p stato %{http_code} byte %{size_download}\n" "https://www.caasa.it/$p"
+            grep -o "<title>[^<]*" p.html | head -1
+            echo "prezzi trovati: $(grep -o '€' p.html | wc -l)"
+            sleep 10
+          done
+          grep -n -m1 "ClickTag" p.html | cut -c1-200
+          L=$(grep -n -m1 "ClickTag" p.html | cut -d: -f1); sed -n "$((L>15?L-15:1)),$((L+70))p" p.html | cut -c1-400

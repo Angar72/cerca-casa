@@ -45,7 +45,7 @@ input[type=range]{accent-color:var(--sign);height:44px;margin:0}
 <main class="w" id="app" hidden>
 <div class="f" id="zone"></div>
 <section id="t-annunci">
-<div class="f"><button id="f-e" aria-pressed="false">Con ascensore</button><button id="f-n" aria-pressed="false">Nuda proprietà a Ciampino</button><button id="f-p" aria-pressed="false">Nascondi nuda proprietà</button></div>
+<div class="f"><button id="f-e" aria-pressed="false">Con ascensore</button><button id="f-n" aria-pressed="false">Nuda proprietà a Ciampino</button><button id="f-w" aria-pressed="false">Solo via certa in zona</button><button id="f-p" aria-pressed="false">Nascondi nuda proprietà</button></div>
 <div class="g"><label>Prezzo massimo: <span id="pv"></span><input type="range" id="pm" min="20000" max="200000" step="5000" value="200000"></label>
 <label>Superficie minima<select id="mm"><option value="0">Qualsiasi</option><option value="30">30 m²</option><option value="45">45 m²</option><option value="60">60 m²</option><option value="80">80 m²</option><option value="100">100 m²</option></select></label>
 <label>Ordina per<select id="or"><option value="best">Ascensore o nuda proprietà prima</option><option value="nu">Ultime arrivate</option><option value="p">Prezzo più basso</option><option value="mq">Prezzo al m² più basso</option><option value="m">Più grandi</option></select></label></div>
@@ -80,7 +80,7 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 90px;max-width:70ch}
 <div id="lista"></div>
 <div id="siti" hidden></div>
 <form id="agg" hidden><h2>Aggiungi una casa</h2><p>Per esempio una vista su Facebook. Copia qui il link dell'annuncio.</p>
-<div class="g"><label>Link<input type="url" id="a-u" placeholder="https://" required></label><label>Prezzo in euro<input type="number" id="a-p" min="1" inputmode="numeric" required></label><label>Descrizione<input type="text" id="a-v" placeholder="Bilocale, Via Appia" maxlength="120" required></label><label>Zona<select id="a-z"><option value="scauri">Scauri</option><option value="ciampino">Ciampino</option><option value="minturno">Minturno e dintorni</option></select></label></div>
+<div class="g"><label>Link<input type="url" id="a-u" placeholder="https://" required></label><label>Prezzo in euro<input type="number" id="a-p" min="1" inputmode="numeric" required></label><label>Descrizione<input type="text" id="a-v" placeholder="Bilocale, Via Appia" maxlength="120" required></label><label>Zona<select id="a-z"><option value="scauri">Scauri</option><option value="ciampino">Ciampino</option></select></label></div>
 <button>Aggiungi alle salvate</button></form>
 <footer id="nota"></footer>
 </main>
@@ -88,7 +88,7 @@ footer{color:var(--mut);font-size:14px;padding:20px 0 90px;max-width:70ch}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),eur=n=>Number(n).toLocaleString('it-IT',{useGrouping:'always'})+' €';
-const Z={scauri:'Scauri',ciampino:'Ciampino',minturno:'Minturno e dintorni'};
+const Z={scauri:'Scauri',ciampino:'Ciampino'};
 let S={z:['scauri','ciampino'],e:0,n:0,x:0,p:200000,m:0,o:'best',t:'annunci'},L=[],agg='',mie=[],sc={},db=null,last=null,err='';
 try{Object.assign(S,JSON.parse(localStorage.getItem('casa-filtri')||'{}'))}catch{}
 const DB={leggi:n=>{try{return JSON.parse(localStorage.getItem('casa-'+n)||'{}')}catch{return{}}},doc(p){const[n,id]=p.split('/'),w=v=>{const o=DB.leggi(n);if(v)o[id]=v;else delete o[id];localStorage.setItem('casa-'+n,JSON.stringify(o))};return{set:async v=>w(v),delete:async()=>w(null)}}};
@@ -97,7 +97,7 @@ const keep=()=>{try{localStorage.setItem('casa-filtri',JSON.stringify(S))}catch{
 const site=u=>{try{const h=new URL(u).hostname.replace(/^www\.|^m\./,'');if(h==='caasa.it')return'Vedi annuncio';if(h.endsWith('tecnocasa.it'))return'Tecnocasa';return{'idealista.it':'Idealista','casa.it':'Casa.it','immobiliare.it':'Immobiliare.it','subito.it':'Subito','wikicasa.it':'Wikicasa','facebook.com':'Facebook','professionecasa.it':'Professionecasa'}[h]||h}catch{return'sito'}};
 const link=u=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(site(u))}</a>`:'';
 let visto=0;const nuova=x=>x.s>visto;
-const card=x=>{const s=sc[x.id];return`<article><div class="p">${eur(x.p)}${x.m?`<small>${eur(Math.round(x.p/x.m))}/m²</small>`:''}</div><h2>${esc([x.t,x.v].filter(Boolean).join(', '))}</h2><p>${esc([x.q||Z[x.z],x.m&&x.m+' m²',x.f,x.g].filter(Boolean).join(' · '))}</p><div class="tag">${nuova(x)?'<span class="y">Nuova</span>':''}${x.po>x.p&&Date.now()-x.pd<30*864e5?`<span class="y">Ribassata, prima ${eur(x.po)}</span>`:''}${x.e===1?'<span class="y">Ascensore</span>':x.e===0?'<span>Senza ascensore</span>':x.mio?'<span>Aggiunta da te</span>':'<span>Ascensore non indicato</span>'}${x.np?'<span class="y">Nuda proprietà</span>':''}${x.n?`<span>${esc(x.n)}</span>`:''}</div><div class="az">${link(x.u)}${link(x.u2)}${x.mio?'':`<button data-s="${esc(x.id)}" aria-pressed="${s==='si'}">${s==='si'?'Salvata':'Salva'}</button>`}<button data-no="${esc(x.id)}">${x.mio?'Elimina':'Scarta'}</button></div></article>`};
+const card=x=>{const s=sc[x.id];return`<article><div class="p">${eur(x.p)}${x.m?`<small>${eur(Math.round(x.p/x.m))}/m²</small>`:''}</div><h2>${esc([x.t,x.v].filter(Boolean).join(', '))}</h2><p>${esc([x.q||Z[x.z],x.m&&x.m+' m²',x.f,x.g].filter(Boolean).join(' · '))}</p><div class="tag">${nuova(x)?'<span class="y">Nuova</span>':''}${x.po>x.p&&Date.now()-x.pd<30*864e5?`<span class="y">Ribassata, prima ${eur(x.po)}</span>`:''}${x.e===1?'<span class="y">Ascensore</span>':x.e===0?'<span>Senza ascensore</span>':x.mio?'<span>Aggiunta da te</span>':'<span>Ascensore non indicato</span>'}${x.np?'<span class="y">Nuda proprietà</span>':''}${x.w?'<span>Posizione da verificare</span>':''}${x.n?`<span>${esc(x.n)}</span>`:''}</div><div class="az">${link(x.u)}${link(x.u2)}${x.v&&!x.mio?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.v+', '+(x.z==='scauri'?'Scauri, Minturno':'Ciampino'))}" target="_blank" rel="noopener">Mappa</a>`:''}${x.mio?'':`<button data-s="${esc(x.id)}" aria-pressed="${s==='si'}">${s==='si'?'Salvata':'Salva'}</button>`}<button data-no="${esc(x.id)}">${x.mio?'Elimina':'Scarta'}</button></div></article>`};
 const q=encodeURIComponent;
 function siti(z){const p=S.p,C={scauri:['minturno-latina','minturno','latina/minturno','Scauri'],minturno:['minturno-latina','minturno','latina/minturno','Minturno'],ciampino:['ciampino-roma','ciampino','roma/ciampino','Ciampino'],roma:['roma-roma','roma','roma/roma','Roma']}[z],[i,c,s,n]=C,A=S.e;
 return[['Idealista',`https://www.idealista.it/vendita-case/${i}/con-prezzo_${p}${A?',ascensori':''}/?ordine=prezzi-asc`,'Fino a '+eur(p)+(A?', con ascensore':'')],
@@ -114,15 +114,15 @@ return[['Idealista',`https://www.idealista.it/vendita-case/${i}/con-prezzo_${p}$
 ['Mitula',`https://immobiliare.mitula.it/casa-${c}`,'Raccoglie più portali'],
 ['Trovit',`https://case.trovit.it/casa-${c}`,'Raccoglie più portali'],
 ...(z==='ciampino'?[['Nuda proprietà, tutti i siti',`https://www.google.com/search?q=${q('nuda proprietà vendita '+n+' appartamento ascensore')}`,'Ricerca Google']]:[])]}
-function vista(){let a=L.filter(x=>S.z.includes(x.z)&&(!x.np||x.z==='ciampino')&&sc[x.id]!=='no'&&x.p<=S.p&&(!S.m||x.m>=S.m)&&(!S.x||!x.np));
+function vista(){let a=L.filter(x=>S.z.includes(x.z)&&(!x.np||x.z==='ciampino')&&sc[x.id]!=='no'&&x.p<=S.p&&(!S.m||x.m>=S.m)&&(!S.x||!x.np)&&(!S.w||!x.w));
 if(S.e||S.n)a=a.filter(x=>S.e&&x.e===1||S.n&&x.np);
-const r=x=>x.e===1||x.np?0:1,k=x=>x.m?x.p/x.m:1e9;
+const r=x=>(x.e===1||x.np?0:2)+(x.w?1:0),k=x=>x.m?x.p/x.m:1e9;
 return a.sort({best:(a,b)=>r(a)-r(b)||a.p-b.p,nu:(a,b)=>(b.s||0)-(a.s||0)||(b.o||'').localeCompare(a.o||''),p:(a,b)=>a.p-b.p,mq:(a,b)=>k(a)-k(b),m:(a,b)=>(b.m||0)-(a.m||0)}[S.o]||((a,b)=>a.p-b.p))}
 function draw(){
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.t));
 $('t-annunci').hidden=S.t!=='annunci';$('lista').hidden=S.t==='siti';$('siti').hidden=S.t!=='siti';$('agg').hidden=S.t!=='salvate';$('zone').hidden=S.t==='salvate';
 $('zone').innerHTML=Object.entries(Z).map(([k,v])=>`<button data-z="${k}" aria-pressed="${S.z.includes(k)}">${v}</button>`).join('');
-$('f-e').setAttribute('aria-pressed',!!S.e);$('f-n').setAttribute('aria-pressed',!!S.n);$('f-p').setAttribute('aria-pressed',!!S.x);
+$('f-e').setAttribute('aria-pressed',!!S.e);$('f-n').setAttribute('aria-pressed',!!S.n);$('f-w').setAttribute('aria-pressed',!!S.w);$('f-w').hidden=!S.z.includes('scauri');$('f-p').setAttribute('aria-pressed',!!S.x);
 $('pv').textContent=eur(S.p);$('pm').value=S.p;$('mm').value=S.m;$('or').value=S.o;
 const sal=[...mie,...L].filter(x=>x.mio||sc[x.id]==='si').sort((a,b)=>a.p-b.p);$('ns').textContent=sal.length||'';
 if(S.t==='siti'){$('conta').textContent='Ricerche pronte, con prezzo massimo '+eur(S.p);$('siti').innerHTML=S.z.map(z=>`<h2>${Z[z]}</h2><ul>${siti(z).map(([n,u,d])=>`<li><span><b>${n}</b><small>${d}</small></span><a class="sito" href="${esc(u)}" target="_blank" rel="noopener">Apri</a></li>`).join('')}</ul>`).join('')||'<p>Scegli almeno una zona.</p>';return}
@@ -138,6 +138,7 @@ if(d.tab){S.t=d.tab;keep();draw()}
 else if(d.z){S.z=S.z.includes(d.z)?S.z.filter(z=>z!==d.z):Object.keys(Z).filter(z=>z===d.z||S.z.includes(z));keep();draw()}
 else if(b.id==='f-e'){S.e=S.e?0:1;keep();draw()}
 else if(b.id==='f-n'){S.n=S.n?0:1;if(S.n)S.x=0;keep();draw()}
+else if(b.id==='f-w'){S.w=S.w?0:1;keep();draw()}
 else if(b.id==='f-p'){S.x=S.x?0:1;if(S.x)S.n=0;keep();draw()}
 else if(b.id==='ripr'){Object.keys(sc).filter(k=>sc[k]==='no').forEach(k=>put(k,null))}
 else if(b.id==='undo'){$('toast').hidden=true;last&&last()}
@@ -163,7 +164,7 @@ const r=await fetch('data/case.json?'+Date.now(),{cache:'no-store'});if(r.status
 const j=await r.json();ult=Date.now();if(j.iv===iv)return;let d;try{d=await apri(j,cod)}catch{porta(iv?'':'Codice non corretto.');return}
 if(!iv)visto=+mem('casa-visto')||d.ora;iv=j.iv;mem('casa-codice',cod);mem('casa-visto',d.ora);L=d.case;err='';
 const o=new Date(d.ora),oggi=o.toDateString()===new Date().toDateString();agg=(oggi?'oggi alle ':'il '+o.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' alle ')+o.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
-$('nota').textContent="Annunci raccolti da Caasa.it, che riunisce molti portali e agenzie. Prezzi e disponibilità possono cambiare: controlla sempre l'annuncio. Le aste sono escluse, ma se un annuncio non lo dichiara può sfuggirne qualcuna. Con la nuda proprietà compri la casa, ma la può usare chi ha l'usufrutto, di solito finché vive.";
+$('nota').textContent="Annunci raccolti da Caasa.it, che riunisce molti portali e agenzie. Prezzi e disponibilità possono cambiare: controlla sempre l'annuncio. Le aste sono escluse, ma se un annuncio non lo dichiara può sfuggirne qualcuna. Per Scauri conta solo la zona dal Lido Aurora a Via Santa Reparata, tra il mare e la ferrovia; vie da OpenStreetMap. Con la nuda proprietà compri la casa, ma la può usare chi ha l'usufrutto, di solito finché vive.";
 $('porta').hidden=true;$('app').hidden=false;draw()}catch{if(iv)toast('Sei senza rete: vedi gli ultimi dati caricati');else porta('Non riesco a scaricare le case. Controlla la rete e riprova.')}finally{corre=false}}
 $('pf').addEventListener('submit',e=>{e.preventDefault();$('pe').textContent='Apro…';carica($('pc').value)});
 const c0=mem('casa-codice');if(c0)carica(c0);else porta();

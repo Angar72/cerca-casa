@@ -1,13 +1,13 @@
 name: Aggiorna le case
 on:
   schedule:
-    # ogni due ore, dalle 6 alle 23 circa
-    - cron: "23 5-21/2 * * *"
+    # una pagina ogni mezz'ora, dalle 6 alle 23 circa
+    - cron: "13,43 5-22 * * *"
   workflow_dispatch:
     inputs:
       pagine:
-        description: "Pagine del giro completo da leggere (massimo 25)"
-        default: "3"
+        description: "Pagine da leggere: lasciare 1, il sito chiede di andare piano"
+        default: "1"
 permissions:
   contents: write
 concurrency: dati
@@ -23,7 +23,7 @@ jobs:
       - run: node tools/aggiorna.mjs
         env:
           SITE_CODE: ${{ secrets.SITE_CODE }}
-          PAGINE: ${{ inputs.pagine || '3' }}
+          PAGINE: ${{ inputs.pagine || '1' }}
       - name: Pubblica
         run: |
           git config user.name "aggiorna"

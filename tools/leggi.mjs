@@ -32,10 +32,10 @@ export function leggi(html) {
     if (asta(nota) || nonCasa(titolo, descr, m)) continue;
     const np = /nuda\s+prop/i.test(nota);
     if (np && z !== "ciampino") continue;
-    const via = (/\b((?:via|viale|piazza|piazzale|corso|largo|vicolo|traversa|lungomare|contrada|strada)\s+[^,(|€\d]{3,45}?)(?=,|\s\d|\s*\(|\s+Ciampino|\s+Minturno|\s+Scauri|$)/i.exec(titolo.replace(/\s*\(RM\)|\s*\(LT\)?/g, "")) || /^((?:via|viale|piazza|piazzale|corso|largo|vicolo|traversa|lungomare|contrada)\s[^,]{3,45}),/i.exec(luogo) || [])[1] || "";
+    const via = strada(titolo.replace(/\s*\((RM|LT)\)?/g, "")) || strada(luogo) || strada(descr.slice(0, 1500));
     const a = (/<a[^>]*href="(\/ClickTag\?[^"]+)"/.exec(h) || [])[1];
     if (!a) continue;
-    const x = { id: "c" + id, z, p, t: tipo(titolo + " " + (/casa indipendente|attico/i.exec(descr.slice(0, 300)) || [""])[0]), v: via.trim(), u: "https://www.caasa.it" + a.replace(/&amp;/g, "&") };
+    const x = { id: "c" + id, z, p, t: tipo(titolo + " " + (/casa indipendente|attico/i.exec(descr.slice(0, 300)) || [""])[0]), v: via, u: "https://www.caasa.it" + a.replace(/&amp;/g, "&") };
     if (m) x.m = m;
     const asc = /\((con|senza) ascensore\)/i.exec(t);
     if (asc) x.e = asc[1].toLowerCase() === "con" ? 1 : 0;
@@ -52,6 +52,18 @@ export function leggi(html) {
     out.push(x);
   }
   return { totali: viste.size, case: out, prezzi };
+}
+// Nome della via: nel titolo, nel luogo o nella descrizione ("in Via della Masseria 12")
+export function strada(s) {
+  const P = "[A-ZÀ-Ù][A-Za-zà-ùÀ-Ù'.]*", C = "(?:d[aei]l?|dell[aeo]|dell'|degli|dei|di|e|[IVX]+|\\d+(?= [A-Za-z]))";
+  const m = new RegExp(`(?:^|[\\s(,.])((?:[Vv]ia|VIA|[Vv]iale|VIALE|[Pp]iazza|PIAZZA|[Pp]iazzale|[Cc]orso|[Ll]argo|[Vv]icolo|[Tt]raversa|[Ll]ungomare|LUNGOMARE|[Cc]ontrada)(?: ${C})* ${P}(?:(?: ${C})* ${P}){0,3})`, "g");
+  for (const x of s.matchAll(m)) {
+    let v = x[1].replace(/\s+(Ciampino|CIAMPINO|Minturno|MINTURNO|Scauri|SCAURI|Rif|Proponiamo|In|Il|La|L|Un|Una|Vendita|Vendesi|A|Nel|Nella|Si|Con|Appartamento|Trilocale|Bilocale|PREMIUM)\b.*$/, "").replace(/\s+(proponiamo|vendesi|vendita|affitto|appartamento|proprio|zona|vicino|adiacente|centro)\b.*$/i, "").replace(/\.\s.*$/, "").replace(/(\s+\d+)+$/, "").replace(/[\s.'-]+$/, "").trim();
+    if (v.split(" ").length < 2 || /^via (libera|mare|terra)\b/i.test(v)) continue;
+    if (v === v.toUpperCase()) v = v.toLowerCase().replace(/(^|\s)(?!(?:di|del|della|dei|degli|da|delle)\b)([a-zà-ù])/g, (_, a, b) => a + b.toUpperCase());
+    return v[0].toUpperCase() + v.slice(1);
+  }
+  return "";
 }
 function zona(s) {
   if (/scauri/i.test(s)) return "scauri";

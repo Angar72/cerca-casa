@@ -6,7 +6,7 @@ import { vie, dove } from "./zona.mjs";
 const CODICE = process.env.SITE_CODE || "", FILE = process.env.FILE || "data/case.json";
 if (CODICE.trim().length < 8) { console.log("::error::Manca il codice SITE_CODE (almeno 8 caratteri) nei secrets del progetto"); process.exit(1); }
 const BASE = process.env.BASE || "https://www.caasa.it", UA = "CercaCasa-progetto-personale (+https://github.com/Angar72/cerca-casa)";
-const PAUSA = +(process.env.PAUSA ?? 75) * 1000, GIRO = Math.min(+(process.env.PAGINE || 3), 25);
+const PAUSA = +(process.env.PAUSA ?? 75) * 1000, GIRO = Math.min(+(process.env.PAGINE || 6), 25);
 const RICERCHE = ["latina/minturno-zona-scauri/appartamento", "roma/ciampino/appartamento", "latina/minturno-zona-scauri/casa-indipendente", "roma/ciampino/casa-indipendente"];
 const dormi = ms => new Promise(r => setTimeout(r, ms));
 const vuoto = { case: [], giri: {}, punto: { r: 0, pag: 1 } };
@@ -56,24 +56,34 @@ function unisci(lista, r) {
     Object.assign(v, x, { r, s, vista: ora }, po ? { po, pd } : {}, alt ? { alt } : {});
   }
 }
-// 1. Le novità: prima pagina per data di ogni ricerca
-for (const r of RICERCHE) { const o = await pagina(r, 1, "data"); if (o) unisci(o.case, r); }
-// 2. Il giro completo dal più economico, qualche pagina per volta
-for (let i = 0; i < GIRO && !stop; i++) {
+// Un passo del giro completo, dal prezzo più basso: finito quando i prezzi superano il massimo
+async function passo() {
   const r = RICERCHE[st.punto.r % RICERCHE.length], g = st.giri[r] ||= {};
   if (st.punto.pag === 1) g.inizio = Date.now();
   const o = await pagina(r, st.punto.pag, "prezzo");
-  if (!o) break;
+  if (!o) return false;
   unisci(o.case, r);
-  // Finito quando i prezzi superano il massimo o le pagine sono esaurite
   if (o.totali < 10 || o.prezzi.some(p => p > MAX) || st.punto.pag >= 15) {
     // Tolgo solo le case che non si vedono da due giri completi
     if (g.prec) { const n = st.case.length; st.case = st.case.filter(c => c.r !== r || c.vista >= g.prec); if (n - st.case.length) console.log(`Tolte ${n - st.case.length} case non più online`); }
     g.prec = g.inizio; st.punto = { r: (st.punto.r + 1) % RICERCHE.length, pag: 1 };
   } else st.punto.pag++;
+  return true;
+}
+// Le novità: la prima pagina per data di una ricerca, a turno
+async function novita() {
+  const r = RICERCHE[(st.turno || 0) % RICERCHE.length], o = await pagina(r, 1, "data");
+  if (!o) return false;
+  unisci(o.case, r); st.turno = (st.turno || 0) + 1; return true;
+}
+// Il punto raggiunto resta salvato: se il sito chiede di fermarsi, il giro dopo riprende da lì.
+// Finché il primo giro non è completo leggo solo quello, poi alterno con le novità.
+for (let i = 0; i < GIRO && !stop; i++) {
+  const primo = !RICERCHE.every(r => st.giri[r]?.prec);
+  if (!await (primo || (st.alterna = !st.alterna) ? passo() : novita())) break;
 }
 console.log(`Pagine lette ${lette}. Nuove ${nuove}, ribassate ${ribassi}, fuori zona ${fuori}, in elenco ${st.case.length}`);
-if (!lette) { console.log("::error::Nessuna pagina letta: elenco invariato"); process.exit(1); }
+if (!lette) { console.log("::warning::Il sito non ha dato pagine: elenco invariato, riprovo al prossimo giro"); process.exit(0); }
 st.ora = Date.now(); st.oggi = oggi;
 fs.mkdirSync("data", { recursive: true });
 fs.writeFileSync(FILE, JSON.stringify(await cifra(st, CODICE, sale)));
